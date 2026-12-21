@@ -286,8 +286,13 @@ void __fastcall TAreaEditForm::AreaLabelMouseDown(TObject *Sender,
             my++;
     }
 
+    if (mx < 0 || my < 0 || mx >= MainForm->AreaWidth || my >= MainForm->AreaHeight ||
+        mx + my * MainForm->AreaWidth >= 128)
+        return;
     BYTE *RoomData = &MainForm->AreaRooms[(mx<<6)+((my<<6)*MainForm->AreaWidth)];
     BYTE *ObjectData = &MainForm->AreaObjects[(mx*33)+(my*33*MainForm->AreaWidth)];
+    if (ObjectData[0] > 16)
+        return;
     if (Button == mbLeft) {
         //
         if (!isMovingObject) {
@@ -319,6 +324,8 @@ void __fastcall TAreaEditForm::AreaLabelMouseDown(TObject *Sender,
             int oy = ry << 1;
             oy |= ((int)(Y / (16/step))) & 1;
             if (selobjdata != ObjectData) { // move object to different room
+                if (ObjectData[0] >= 16)
+                    return;
                 // append object to new room
                 int newindex = ObjectData[0]++;
                 ObjectData[1+(newindex*2)] = selobjdata[1+(selobjindex*2)];
@@ -475,7 +482,8 @@ void __fastcall TAreaEditForm::FormHide(TObject *Sender)
 
 void __fastcall TAreaEditForm::DeleteSelectedObject(void)
 {
-    if (selobjdata != NULL) {
+    if (selobjdata != NULL && selobjdata[0] <= 16 &&
+        selobjindex >= 0 && selobjindex < selobjdata[0]) {
         for (int a=selobjindex+1; a<selobjdata[0]; a++) {
             selobjdata[1+((a-1)*2)] = selobjdata[1+(a*2)];
             selobjdata[2+((a-1)*2)] = selobjdata[2+(a*2)];
@@ -508,7 +516,12 @@ void __fastcall TAreaEditForm::InsertObject(void)
         if (ry == 0)
             my++;
     }
+    if (mx >= MainForm->AreaWidth || my >= MainForm->AreaHeight ||
+        mx + my * MainForm->AreaWidth >= 128)
+        return;
     BYTE *ObjectData = &MainForm->AreaObjects[(mx*33)+(my*33*MainForm->AreaWidth)];
+    if (ObjectData[0] >= 16)
+        return;
     int index = ObjectData[0]++;
     ObjectData[1+(index*2)] = 0;    // default object type
     ObjectData[2+(index*2)] = (BYTE)((rx << 1) | (ry << 5)); // default position
