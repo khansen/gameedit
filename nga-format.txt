@@ -1,0 +1,18 @@
+Offset  Length  Description
+------  ------  ---------------------------
+000000  001000  CHR data, 256 tiles
+001000  000010  Palette, 16 NES colors
+001010  000001  Area width (# of screens)
+001011  000001  Area height (# of screens)
+001012  XXXXXX  Room data: length=width*height*64
+XXXXXX  000001  Macro count
+XXXXXX  XXXXXX  Macro data: length=count*16
+XXXXXX  XXXXXX  Macro attributes: length=count
+XXXXXX  XXXXXX  Macro walkabilities: length=count*4
+XXXXXX  000001  Object count for screen 0
+XXXXXX  XXXXXX  Object data for screen 0: length=count*2
+XXXXXX  000001  Object count for screen 1
+XXXXXX  XXXXXX  Object data for screen 1: length=count*2
+......  ......  ........
+XXXXXX  000001  Object count for screen (width*height)-1
+XXXXXX  XXXXXX  Object data for screen (width*height)-1: length=count*2
